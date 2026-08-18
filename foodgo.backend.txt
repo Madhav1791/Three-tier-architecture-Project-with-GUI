@@ -1,0 +1,518 @@
+const express = require("express");
+const mysql = require("mysql2/promise");
+const cors = require("cors");
+require("dotenv").config();
+const bcrypt = require("bcrypt");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+
+// ==========================================
+// RDS CONNECTION
+// ==========================================
+
+const db = mysql.createPool({
+
+    host: process.env.DB_HOST,
+
+    user: process.env.DB_USER,
+
+    password: process.env.DB_PASSWORD,
+
+    database: process.env.DB_NAME,
+
+    port: 3306,
+
+    waitForConnections: true,
+
+    connectionLimit: 10,
+
+    queueLimit: 0
+
+});
+
+
+// ==========================================
+// TEST DATABASE
+// ==========================================
+
+async function testDatabase() {
+
+    try {
+
+        const connection = await db.getConnection();
+
+        console.log("Connected to RDS MySQL");
+
+        connection.release();
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Database connection failed:",
+            error.message
+        );
+
+    }
+
+}
+
+testDatabase();
+
+
+// ==========================================
+// TEST API
+// ==========================================
+
+app.get("/api/health", (req, res) => {
+
+    res.json({
+
+        status: "Application layer working"
+
+    });
+
+});
+
+
+// ==========================================
+// GET FOOD
+// ==========================================
+
+app.get("/api/food", async (req, res) => {
+
+    try {
+
+        const [rows] = await db.query(
+
+            "SELECT * FROM food ORDER BY id DESC"
+
+        );
+
+        res.json(rows);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        res.status(500).json({
+
+            message: "Unable to fetch food"
+
+        });
+
+    }
+
+});
+
+
+// ==========================================
+// REGISTER
+// ==========================================
+
+app.post("/api/register", async (req, res) => {
+
+    try {
+
+        const {
+            name,
+            email,
+            password
+        } = req.body;
+
+
+        if (!name || !email || !password) {
+
+            return res.status(400).json({
+
+                message:
+                    "All fields are required"
+
+            });
+
+        }
+
+
+        // Check duplicate email
+
+        const [existing] = await db.query(
+
+            "SELECT id FROM users WHERE email = ?",
+
+            [email]
+
+        );
+
+
+        if (existing.length > 0) {
+
+            return res.status(409).json({
+
+                message:
+                    "Email already registered"
+
+            });
+
+        }
+
+
+        // Hash password
+
+        const hashedPassword =
+            await bcrypt.hash(password, 10);
+
+
+        // Insert user
+
+        await db.query(
+
+            `INSERT INTO users
+            (name, email, password)
+            VALUES (?, ?, ?)`,
+
+            [
+                name,
+                email,
+                hashedPassword
+            ]
+
+        );
+
+
+        res.status(201).json({
+
+            message:
+                "Registration successful"
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        res.status(500).json({
+
+            message:
+                "Registration failed"
+
+        });
+
+    }
+
+});
+
+
+// ==========================================
+// LOGIN
+// ==========================================
+
+app.post("/api/login", async (req, res) => {
+
+    try {
+
+        const {
+            email,
+            password
+        } = req.body;
+
+
+        const [rows] = await db.query(
+
+            "SELECT * FROM users WHERE email = ?",
+
+            [email]
+
+        );
+
+
+        if (rows.length === 0) {
+
+            return res.status(401).json({
+
+                message:
+                    "Invalid email or password"
+
+            });
+
+        }
+
+
+        const user = rows[0];
+
+
+        const passwordMatch =
+            await bcrypt.compare(
+                password,
+                user.password
+            );
+
+
+        if (!passwordMatch) {
+
+            return res.status(401).json({
+
+                message:
+                    "Invalid email or password"
+
+            });
+
+        }
+
+
+        res.json({
+
+            message:
+                "Login successful",
+
+            user: {
+
+                id: user.id,
+
+                name: user.name,
+
+                email: user.email
+
+            }
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        res.status(500).json({
+
+            message:
+                "Login failed"
+
+        });
+
+    }
+
+});
+
+
+// ==========================================
+// PLACE ORDER
+// ==========================================
+
+app.post("/api/orders", async (req, res) => {
+
+    const connection =
+        await db.getConnection();
+
+
+    try {
+
+        const {
+            user_id,
+            items
+        } = req.body;
+
+
+        if (!user_id || !items || !items.length) {
+
+            return res.status(400).json({
+
+                message:
+                    "Invalid order"
+
+            });
+
+        }
+
+
+        await connection.beginTransaction();
+
+
+        let total = 0;
+
+
+        // Calculate total
+
+        for (const item of items) {
+
+            total +=
+                Number(item.price) *
+                Number(item.quantity);
+
+        }
+
+
+        // Add delivery charge
+
+        total += 40;
+
+
+        // Insert order
+
+        const [orderResult] =
+            await connection.query(
+
+                `INSERT INTO orders
+                (user_id, total, status)
+                VALUES (?, ?, ?)`,
+
+                [
+                    user_id,
+                    total,
+                    "Placed"
+                ]
+
+            );
+
+
+        const orderId =
+            orderResult.insertId;
+
+
+        // Insert order items
+
+        for (const item of items) {
+
+            await connection.query(
+
+                `INSERT INTO order_items
+                (order_id, food_id, quantity, price)
+                VALUES (?, ?, ?, ?)`,
+
+                [
+
+                    orderId,
+
+                    item.food_id,
+
+                    item.quantity,
+
+                    item.price
+
+                ]
+
+            );
+
+        }
+
+
+        await connection.commit();
+
+
+        res.status(201).json({
+
+            message:
+                "Order placed successfully",
+
+            order_id:
+                orderId,
+
+            total:
+                total
+
+        });
+
+    }
+
+    catch (error) {
+
+        await connection.rollback();
+
+        console.error(error);
+
+        res.status(500).json({
+
+            message:
+                "Order failed"
+
+        });
+
+    }
+
+    finally {
+
+        connection.release();
+
+    }
+
+});
+
+
+// ==========================================
+// GET USER ORDERS
+// ==========================================
+
+app.get(
+    "/api/orders/:userId",
+    async (req, res) => {
+
+        try {
+
+            const userId =
+                req.params.userId;
+
+
+            const [orders] =
+                await db.query(
+
+                    `SELECT
+                        id,
+                        total,
+                        status,
+                        created_at
+                     FROM orders
+                     WHERE user_id = ?
+                     ORDER BY created_at DESC`,
+
+                    [userId]
+
+                );
+
+
+            res.json(orders);
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
+
+                message:
+                    "Unable to fetch orders"
+
+            });
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// START SERVER
+// ==========================================
+
+const PORT = 3000;
+
+
+app.listen(
+    PORT,
+    "0.0.0.0",
+    () => {
+
+        console.log(
+            `FoodGo application running on port ${PORT}`
+        );
+
+    }
+);

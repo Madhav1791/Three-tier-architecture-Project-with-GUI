@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>FoodGo - Food Delivery</title>
+
+<style>
+
+/* =====================================================
+   GLOBAL
+===================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f7f7f7;
+
+    color: #222;
+
+}
+
+button {
+
+    cursor: pointer;
+
+}
+
+.hidden {
+
+    display: none !important;
+
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+header {
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 1000;
+
+    background: white;
+
+    border-bottom: 1px solid #eee;
+
+    padding: 15px 6%;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 30px;
+
+}
+
+
+.logo {
+
+    font-size: 28px;
+
+    font-weight: bold;
+
+    color: #ff5200;
+
+    white-space: nowrap;
+
+}
+
+
+.location {
+
+    color: #555;
+
+    font-size: 14px;
+
+    white-space: nowrap;
+
+}
+
+
+.search-box {
+
+    flex: 1;
+
+    max-width: 500px;
+
+    position: relative;
+
+}
+
+
+.search-box input {
+
+    width: 100%;
+
+    padding: 13px 18px 13px 45px;
+
+    border: 1px solid #ddd;
+
+    border-radius: 25px;
+
+    font-size: 14px;
+
+    outline: none;
+
+}
+
+
+.search-box input:focus {
+
+    border-color: #ff5200;
+
+}
+
+
+.search-icon {
+
+    position: absolute;
+
+    left: 17px;
+
+    top: 13px;
+
+    color: #777;
+
+}
+
+
+nav {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+}
+
+
+nav button {
+
+    border: none;
+
+    background: none;
+
+    font-size: 15px;
+
+    color: #333;
+
+}
+
+
+nav button:hover {
+
+    color: #ff5200;
+
+}
+
+
+.cart-button {
+
+    font-weight: bold;
+
+}
+
+
+/* =====================================================
+   MAIN PAGE
+===================================================== */
+
+.page {
+
+    display: none;
+
+}
+
+.page.active {
+
+    display: block;
+
+}
+
+
+/* =====================================================
+   HERO
+===================================================== */
+
+.hero {
+
+    min-height: 430px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    color: white;
+
+    background:
+
+        linear-gradient(
+            rgba(0,0,0,0.55),
+            rgba(0,0,0,0.55)
+        ),
+
+        url(
+        "https://images.unsplash.com/photo-1504674900247-0877df9cc836"
+        );
+
+    background-size: cover;
+
+    background-position: center;
+
+}
+
+
+.hero-content {
+
+    width: 90%;
+
+    max-width: 850px;
+
+}
+
+
+.hero h1 {
+
+    font-size: 52px;
+
+    margin: 0 0 15px;
+
+}
+
+
+.hero p {
+
+    font-size: 20px;
+
+    margin-bottom: 30px;
+
+}
+
+
+.hero-search {
+
+    display: flex;
+
+    max-width: 650px;
+
+    margin: auto;
+
+}
+
+
+.hero-search input {
+
+    flex: 1;
+
+    padding: 17px;
+
+    border: none;
+
+    border-radius: 8px 0 0 8px;
+
+    font-size: 16px;
+
+}
+
+
+.hero-search button {
+
+    padding: 17px 25px;
+
+    border: none;
+
+    background: #ff5200;
+
+    color: white;
+
+    border-radius: 0 8px 8px 0;
+
+    font-weight: bold;
+
+}
+
+
+/* =====================================================
+   CONTAINER
+===================================================== */
+
+.container {
+
+    width: 88%;
+
+    max-width: 1250px;
+
+    margin: 45px auto;
+
+}
+
+
+.section-title {
+
+    font-size: 27px;
+
+    margin-bottom: 25px;
+
+}
+
+
+/* =====================================================
+   CATEGORY
+===================================================== */
+
+.category-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(120px, 1fr));
+
+    gap: 20px;
+
+}
+
+
+.category {
+
+    background: white;
+
+    padding: 20px 10px;
+
+    text-align: center;
+
+    border-radius: 12px;
+
+    border: 1px solid #eee;
+
+    transition: 0.2s;
+
+}
+
+
+.category:hover {
+
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 5px 18px rgba(0,0,0,0.1);
+
+}
+
+
+.category-icon {
+
+    font-size: 40px;
+
+    margin-bottom: 10px;
+
+}
+
+
+.category span {
+
+    font-weight: bold;
+
+}
+
+
+/* =====================================================
+   FOOD GRID
+===================================================== */
+
+.food-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(260px, 1fr));
+
+    gap: 25px;
+
+}
+
+
+.food-card {
+
+    background: white;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 3px 12px rgba(0,0,0,0.08);
+
+    transition: 0.2s;
+
+}
+
+
+.food-card:hover {
+
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,0.12);
+
+}
+
+
+.food-image {
+
+    width: 100%;
+
+    height: 200px;
+
+    object-fit: cover;
+
+}
+
+
+.food-content {
+
+    padding: 18px;
+
+}
+
+
+.food-name {
+
+    font-size: 19px;
+
+    font-weight: bold;
+
+    margin-bottom: 8px;
+
+}
+
+
+.food-description {
+
+    color: #777;
+
+    font-size: 14px;
+
+    min-height: 35px;
+
+}
+
+
+.food-rating {
+
+    margin: 10px 0;
+
+    font-size: 13px;
+
+}
+
+
+.rating {
+
+    background: #24963f;
+
+    color: white;
+
+    padding: 4px 7px;
+
+    border-radius: 5px;
+
+}
+
+
+.food-bottom {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-top: 15px;
+
+}
+
+
+.food-price {
+
+    font-size: 19px;
+
+    font-weight: bold;
+
+}
+
+
+.add-button {
+
+    border: 1px solid #ff5200;
+
+    background: white;
+
+    color: #ff5200;
+
+    padding: 9px 20px;
+
+    border-radius: 7px;
+
+    font-weight: bold;
+
+}
+
+
+.add-button:hover {
+
+    background: #ff5200;
+
+    color: white;
+
+}
+
+
+/* =====================================================
+   FORMS
+===================================================== */
+
+.form-container {
+
+    width: 400px;
+
+    max-width: 92%;
+
+    margin: 70px auto;
+
+}
+
+
+.form-card {
+
+    background: white;
+
+    padding: 35px;
+
+    border-radius: 15px;
+
+    box-shadow:
+        0 5px 25px rgba(0,0,0,0.1);
+
+}
+
+
+.form-card h2 {
+
+    text-align: center;
+
+    margin-bottom: 25px;
+
+}
+
+
+.form-card input {
+
+    width: 100%;
+
+    padding: 14px;
+
+    margin-bottom: 15px;
+
+    border: 1px solid #ddd;
+
+    border-radius: 7px;
+
+    outline: none;
+
+}
+
+
+.form-card input:focus {
+
+    border-color: #ff5200;
+
+}
+
+
+.primary-button {
+
+    width: 100%;
+
+    padding: 14px;
+
+    background: #ff5200;
+
+    color: white;
+
+    border: none;
+
+    border-radius: 7px;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+}
+
+
+.form-footer {
+
+    text-align: center;
+
+    margin-top: 20px;
+
+}
+
+
+.form-footer button {
+
+    border: none;
+
+    background: none;
+
+    color: #ff5200;
+
+    font-weight: bold;
+
+}
+
+
+/* =====================================================
+   CART
+===================================================== */
+
+.cart-layout {
+
+    display: grid;
+
+    grid-template-columns:
+        2fr 1fr;
+
+    gap: 25px;
+
+}
+
+
+.cart-list {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 15px;
+
+}
+
+
+.cart-item {
+
+    background: white;
+
+    padding: 18px;
+
+    border-radius: 12px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+}
+
+
+.cart-item img {
+
+    width: 100px;
+
+    height: 80px;
+
+    object-fit: cover;
+
+    border-radius: 8px;
+
+}
+
+
+.cart-info {
+
+    flex: 1;
+
+}
+
+
+.cart-info h3 {
+
+    margin: 0 0 7px;
+
+}
+
+
+.cart-price {
+
+    color: #555;
+
+}
+
+
+.quantity {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+
+.quantity button {
+
+    width: 30px;
+
+    height: 30px;
+
+    border: 1px solid #ddd;
+
+    background: white;
+
+    border-radius: 5px;
+
+    font-size: 18px;
+
+}
+
+
+.quantity span {
+
+    font-weight: bold;
+
+}
+
+
+.remove-button {
+
+    border: none;
+
+    background: none;
+
+    color: #e53935;
+
+}
+
+
+.summary {
+
+    background: white;
+
+    padding: 25px;
+
+    border-radius: 12px;
+
+    height: fit-content;
+
+}
+
+
+.summary-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    margin: 15px 0;
+
+}
+
+
+.summary-total {
+
+    border-top: 1px solid #ddd;
+
+    padding-top: 15px;
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+}
+
+
+/* =====================================================
+   ORDERS
+===================================================== */
+
+.order-card {
+
+    background: white;
+
+    padding: 22px;
+
+    margin-bottom: 18px;
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 3px 10px rgba(0,0,0,0.06);
+
+}
+
+
+.order-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-bottom: 15px;
+
+}
+
+
+.order-status {
+
+    color: #24963f;
+
+    font-weight: bold;
+
+}
+
+
+.order-total {
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+}
+
+
+/* =====================================================
+   EMPTY
+===================================================== */
+
+.empty {
+
+    background: white;
+
+    padding: 60px 20px;
+
+    text-align: center;
+
+    border-radius: 12px;
+
+    color: #777;
+
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+footer {
+
+    background: #222;
+
+    color: white;
+
+    padding: 40px 8%;
+
+    margin-top: 70px;
+
+    text-align: center;
+
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media(max-width:900px) {
+
+    header {
+
+        flex-wrap: wrap;
+
+    }
+
+    .search-box {
+
+        order: 3;
+
+        flex-basis: 100%;
+
+        max-width: none;
+
+    }
+
+    .cart-layout {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+
+@media(max-width:600px) {
+
+    .hero h1 {
+
+        font-size: 36px;
+
+    }
+
+    .hero-search {
+
+        flex-direction: column;
+
+        gap: 10px;
+
+    }
+
+    .hero-search input {
+
+        border-radius: 7px;
+
+    }
+
+    .hero-search button {
+
+        border-radius: 7px;
+
+    }
+
+    nav {
+
+        gap: 8px;
+
+    }
+
+    nav button {
+
+        font-size: 13px;
+
+    }
+
+    .cart-item {
+
+        flex-wrap: wrap;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<header>
+
+    <div class="logo">
+
+        🍔 FoodGo
+
+    </div>
+
+
+    <div class="location">
+
+        📍 Hyderabad
+
+    </div>
+
+
+    <div class="search-box">
+
+        <span class="search-icon">
+
+            🔍
+
+        </span>
+
+        <input
+            id="headerSearch"
+            type="text"
+            placeholder="Search for food..."
+            oninput="searchFood(this.value)"
+        >
+
+    </div>
+
+
+    <nav>
+
+        <button
+            onclick="showPage('home')">
+
+            Home
+
+        </button>
+
+
+        <button
+            onclick="showPage('food')">
+
+            Food
+
+        </button>
+
+
+        <button
+            onclick="showPage('orders')">
+
+            Orders
+
+        </button>
+
+
+        <button
+            class="cart-button"
+            onclick="showPage('cart')">
+
+            🛒 Cart
+            (<span id="cartCount">0</span>)
+
+        </button>
+
+
+        <button
+            id="loginNav"
+            onclick="showPage('login')">
+
+            Login
+
+        </button>
+
+
+        <button
+            id="registerNav"
+            onclick="showPage('register')">
+
+            Register
+
+        </button>
+
+
+        <button
+            id="logoutNav"
+            class="hidden"
+            onclick="logout()">
+
+            Logout
+
+        </button>
+
+    </nav>
+
+</header>
+
+
+
+<!-- =====================================================
+     HOME
+===================================================== -->
+
+<section
+    id="home"
+    class="page active">
+
+
+    <div class="hero">
+
+        <div class="hero-content">
+
+            <h1>
+
+                Delicious food,
+                delivered fast 🍔
+
+            </h1>
+
+
+            <p>
+
+                Order your favourite meals
+                from FoodGo
+
+            </p>
+
+
+            <div class="hero-search">
+
+                <input
+                    id="heroSearch"
+                    type="text"
+                    placeholder="Search biryani, pizza, burger..."
+                >
+
+
+                <button
+                    onclick="heroSearch()">
+
+                    Search
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- CATEGORIES -->
+
+    <div class="container">
+
+        <h2 class="section-title">
+
+            What's on your mind?
+
+        </h2>
+
+
+        <div class="category-grid">
+
+
+            <div
+                class="category"
+                onclick="filterCategory('Biryani')">
+
+                <div class="category-icon">
+
+                    🍗
+
+                </div>
+
+                <span>
+
+                    Biryani
+
+                </span>
+
+            </div>
+
+
+            <div
+                class="category"
+                onclick="filterCategory('Pizza')">
+
+                <div class="category-icon">
+
+                    🍕
+
+                </div>
+
+                <span>
+
+                    Pizza
+
+                </span>
+
+            </div>
+
+
+            <div
+                class="category"
+                onclick="filterCategory('Burger')">
+
+                <div class="category-icon">
+
+                    🍔
+
+                </div>
+
+                <span>
+
+                    Burger
+
+                </span>
+
+            </div>
+
+
+            <div
+                class="category"
+                onclick="filterCategory('South Indian')">
+
+                <div class="category-icon">
+
+                    🥘
+
+                </div>
+
+                <span>
+
+                    Dosa
+
+                </span>
+
+            </div>
+
+
+            <div
+                class="category"
+                onclick="filterCategory('Noodles')">
+
+                <div class="category-icon">
+
+                    🍜
+
+                </div>
+
+                <span>
+
+                    Noodles
+
+                </span>
+
+            </div>
+
+
+            <div
+                class="category"
+                onclick="filterCategory('Momos')">
+
+                <div class="category-icon">
+
+                    🥟
+
+                </div>
+
+                <span>
+
+                    Momos
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- POPULAR -->
+
+    <div class="container">
+
+        <h2 class="section-title">
+
+            Popular Food
+
+        </h2>
+
+
+        <div
+            id="homeFood"
+            class="food-grid">
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =====================================================
+     FOOD
+===================================================== -->
+
+<section
+    id="food"
+    class="page">
+
+
+    <div class="container">
+
+        <h2 class="section-title">
+
+            All Food
+
+        </h2>
+
+
+        <div
+            id="foodList"
+            class="food-grid">
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =====================================================
+     LOGIN
+===================================================== -->
+
+<section
+    id="login"
+    class="page">
+
+
+    <div class="form-container">
+
+        <div class="form-card">
+
+            <h2>
+
+                Welcome Back 👋
+
+            </h2>
+
+
+            <input
+                id="loginEmail"
+                type="email"
+                placeholder="Email"
+            >
+
+
+            <input
+                id="loginPassword"
+                type="password"
+                placeholder="Password"
+            >
+
+
+            <button
+                class="primary-button"
+                onclick="login()">
+
+                Login
+
+            </button>
+
+
+            <div class="form-footer">
+
+                Don't have an account?
+
+                <button
+                    onclick="showPage('register')">
+
+                    Register
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =====================================================
+     REGISTER
+===================================================== -->
+
+<section
+    id="register"
+    class="page">
+
+
+    <div class="form-container">
+
+        <div class="form-card">
+
+            <h2>
+
+                Create Account 🧑
+
+            </h2>
+
+
+            <input
+                id="registerName"
+                type="text"
+                placeholder="Full name"
+            >
+
+
+            <input
+                id="registerEmail"
+                type="email"
+                placeholder="Email"
+            >
+
+
+            <input
+                id="registerPassword"
+                type="password"
+                placeholder="Password"
+            >
+
+
+            <button
+                class="primary-button"
+                onclick="register()">
+
+                Create Account
+
+            </button>
+
+
+            <div class="form-footer">
+
+                Already have an account?
+
+                <button
+                    onclick="showPage('login')">
+
+                    Login
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =====================================================
+     CART
+===================================================== -->
+
+<section
+    id="cart"
+    class="page">
+
+
+    <div class="container">
+
+        <h2 class="section-title">
+
+            Your Cart 🛒
+
+        </h2>
+
+
+        <div class="cart-layout">
+
+
+            <div
+                id="cartItems"
+                class="cart-list">
+
+            </div>
+
+
+            <div class="summary">
+
+                <h2>
+
+                    Bill Details
+
+                </h2>
+
+
+                <div class="summary-row">
+
+                    <span>
+
+                        Item Total
+
+                    </span>
+
+                    <span>
+
+                        ₹<span id="subtotal">
+                            0
+                        </span>
+
+                    </span>
+
+                </div>
+
+
+                <div class="summary-row">
+
+                    <span>
+
+                        Delivery Fee
+
+                    </span>
+
+                    <span>
+
+                        ₹<span id="delivery">
+                            40
+                        </span>
+
+                    </span>
+
+                </div>
+
+
+                <div class="summary-row summary-total">
+
+                    <span>
+
+                        Total
+
+                    </span>
+
+                    <span>
+
+                        ₹<span id="grandTotal">
+                            0
+                        </span>
+
+                    </span>
+
+                </div>
+
+
+                <button
+                    class="primary-button"
+                    onclick="placeOrder()">
+
+                    Place Order
+
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =====================================================
+     ORDERS
+===================================================== -->
+
+<section
+    id="orders"
+    class="page">
+
+
+    <div class="container">
+
+        <h2 class="section-title">
+
+            My Orders 📦
+
+        </h2>
+
+
+        <div id="ordersList">
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer>
+
+    <h2>
+
+        🍔 FoodGo
+
+    </h2>
+
+    <p>
+
+        Delicious food delivered to your doorstep.
+
+    </p>
+
+    <p>
+
+        © 2026 FoodGo
+
+    </p>
+
+</footer>
+
+
+
+<script>
+
+/* =====================================================
+   VARIABLES
+===================================================== */
+
+let food = [];
+
+let cart = [];
+
+let currentUser = null;
+
+
+/* =====================================================
+   PAGE NAVIGATION
+===================================================== */
+
+function showPage(page) {
+
+    document
+        .querySelectorAll(".page")
+        .forEach(section => {
+
+            section.classList.remove("active");
+
+        });
+
+
+    const target =
+        document.getElementById(page);
+
+
+    if (target) {
+
+        target.classList.add("active");
+
+    }
+
+
+    if (page === "food") {
+
+        displayFood(food);
+
+    }
+
+
+    if (page === "cart") {
+
+        displayCart();
+
+    }
+
+
+    if (page === "orders") {
+
+        loadOrders();
+
+    }
+
+
+    window.scrollTo(0, 0);
+
+}
+
+
+/* =====================================================
+   LOAD FOOD
+===================================================== */
+
+async function loadFood() {
+
+    try {
+
+        const response =
+            await fetch("/api/food");
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to load food"
+            );
+
+        }
+
+
+        food =
+            await response.json();
+
+
+        displayFood(food);
+
+        displayHomeFood(food);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "foodList"
+        ).innerHTML = `
+
+            <div class="empty">
+
+                Unable to load food.
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =====================================================
+   FOOD CARD
+===================================================== */
+
+function createFoodCard(item) {
+
+    return `
+
+        <div class="food-card">
+
+            <img
+                class="food-image"
+                src="${item.image}"
+                alt="${item.name}"
+            >
+
+
+            <div class="food-content">
+
+                <div class="food-name">
+
+                    ${item.name}
+
+                </div>
+
+
+                <div class="food-rating">
+
+                    <span class="rating">
+
+                        ⭐ 4.5
+
+                    </span>
+
+                    &nbsp;
+
+                    30-40 min
+
+                </div>
+
+
+                <div class="food-description">
+
+                    ${item.description || ""}
+
+                </div>
+
+
+                <div class="food-bottom">
+
+                    <div class="food-price">
+
+                        ₹${item.price}
+
+                    </div>
+
+
+                    <button
+                        class="add-button"
+                        onclick="addToCart(${item.id})">
+
+                        ADD
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =====================================================
+   DISPLAY FOOD
+===================================================== */
+
+function displayFood(items) {
+
+    const list =
+        document.getElementById(
+            "foodList"
+        );
+
+
+    if (!items.length) {
+
+        list.innerHTML = `
+
+            <div class="empty">
+
+                No food found.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    list.innerHTML =
+        items.map(
+            createFoodCard
+        ).join("");
+
+}
+
+
+/* =====================================================
+   HOME FOOD
+===================================================== */
+
+function displayHomeFood(items) {
+
+    const list =
+        document.getElementById(
+            "homeFood"
+        );
+
+
+    list.innerHTML =
+        items
+            .slice(0, 4)
+            .map(
+                createFoodCard
+            )
+            .join("");
+
+}
+
+
+/* =====================================================
+   ADD TO CART
+===================================================== */
+
+function addToCart(id) {
+
+    const item =
+        food.find(
+            f => Number(f.id) === Number(id)
+        );
+
+
+    if (!item) {
+
+        return;
+
+    }
+
+
+    const existing =
+        cart.find(
+            c =>
+            Number(c.food_id) ===
+            Number(id)
+        );
+
+
+    if (existing) {
+
+        existing.quantity++;
+
+    }
+
+    else {
+
+        cart.push({
+
+            food_id:
+                item.id,
+
+            name:
+                item.name,
+
+            price:
+                Number(item.price),
+
+            image:
+                item.image,
+
+            quantity:
+                1
+
+        });
+
+    }
+
+
+    updateCartCount();
+
+    alert(
+        item.name +
+        " added to cart"
+    );
+
+}
+
+
+/* =====================================================
+   CART COUNT
+===================================================== */
+
+function updateCartCount() {
+
+    const count =
+        cart.reduce(
+            (total, item) =>
+                total + item.quantity,
+            0
+        );
+
+
+    document.getElementById(
+        "cartCount"
+    ).innerText = count;
+
+}
+
+
+/* =====================================================
+   DISPLAY CART
+===================================================== */
+
+function displayCart() {
+
+    const box =
+        document.getElementById(
+            "cartItems"
+        );
+
+
+    if (cart.length === 0) {
+
+        box.innerHTML = `
+
+            <div class="empty">
+
+                <h2>
+
+                    Your cart is empty 🛒
+
+                </h2>
+
+                <p>
+
+                    Add some delicious food!
+
+                </p>
+
+                <button
+                    class="primary-button"
+                    onclick="showPage('food')">
+
+                    Browse Food
+
+                </button>
+
+            </div>
+
+        `;
+
+
+        updateBill(0);
+
+        return;
+
+    }
+
+
+    box.innerHTML =
+        cart.map(
+            (item, index) => `
+
+        <div class="cart-item">
+
+            <img
+                src="${item.image}"
+                alt="${item.name}"
+            >
+
+
+            <div class="cart-info">
+
+                <h3>
+
+                    ${item.name}
+
+                </h3>
+
+
+                <div class="cart-price">
+
+                    ₹${item.price}
+
+                </div>
+
+            </div>
+
+
+            <div class="quantity">
+
+                <button
+                    onclick="changeQuantity(
+                        ${index},
+                        -1
+                    )">
+
+                    −
+
+                </button>
+
+
+                <span>
+
+                    ${item.quantity}
+
+                </span>
+
+
+                <button
+                    onclick="changeQuantity(
+                        ${index},
+                        1
+                    )">
+
+                    +
+
+                </button>
+
+            </div>
+
+
+            <button
+                class="remove-button"
+                onclick="removeItem(${index})">
+
+                Remove
+
+            </button>
+
+        </div>
+
+    `
+        ).join("");
+
+
+    calculateBill();
+
+}
+
+
+/* =====================================================
+   CHANGE QUANTITY
+===================================================== */
+
+function changeQuantity(index, change) {
+
+    cart[index].quantity += change;
+
+
+    if (cart[index].quantity <= 0) {
+
+        cart.splice(index, 1);
+
+    }
+
+
+    updateCartCount();
+
+    displayCart();
+
+}
+
+
+/* =====================================================
+   REMOVE
+===================================================== */
+
+function removeItem(index) {
+
+    cart.splice(index, 1);
+
+    updateCartCount();
+
+    displayCart();
+
+}
+
+
+/* =====================================================
+   BILL
+===================================================== */
+
+function calculateBill() {
+
+    let subtotal = 0;
+
+
+    cart.forEach(item => {
+
+        subtotal +=
+            item.price *
+            item.quantity;
+
+    });
+
+
+    updateBill(subtotal);
+
+}
+
+
+function updateBill(subtotal) {
+
+    const delivery =
+        subtotal > 0
+            ? 40
+            : 0;
+
+
+    const total =
+        subtotal + delivery;
+
+
+    document.getElementById(
+        "subtotal"
+    ).innerText =
+        subtotal.toFixed(2);
+
+
+    document.getElementById(
+        "delivery"
+    ).innerText =
+        delivery.toFixed(2);
+
+
+    document.getElementById(
+        "grandTotal"
+    ).innerText =
+        total.toFixed(2);
+
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+function searchFood(value) {
+
+    const query =
+        value.toLowerCase().trim();
+
+
+    if (!query) {
+
+        displayFood(food);
+
+        return;
+
+    }
+
+
+    const results =
+        food.filter(item =>
+
+            item.name
+                .toLowerCase()
+                .includes(query)
+
+            ||
+
+            (
+                item.description || ""
+            )
+                .toLowerCase()
+                .includes(query)
+
+            ||
+
+            (
+                item.category || ""
+            )
+                .toLowerCase()
+                .includes(query)
+
+        );
+
+
+    showPage("food");
+
+    displayFood(results);
+
+}
+
+
+/* =====================================================
+   HERO SEARCH
+===================================================== */
+
+function heroSearch() {
+
+    const value =
+        document.getElementById(
+            "heroSearch"
+        ).value;
+
+
+    document.getElementById(
+        "headerSearch"
+    ).value = value;
+
+
+    searchFood(value);
+
+}
+
+
+/* =====================================================
+   CATEGORY FILTER
+===================================================== */
+
+function filterCategory(category) {
+
+    const results =
+        food.filter(
+            item =>
+            (
+                item.category || ""
+            ).toLowerCase()
+            === category.toLowerCase()
+        );
+
+
+    showPage("food");
+
+    displayFood(results);
+
+}
+
+
+/* =====================================================
+   REGISTER
+===================================================== */
+
+async function register() {
+
+    const name =
+        document.getElementById(
+            "registerName"
+        ).value.trim();
+
+
+    const email =
+        document.getElementById(
+            "registerEmail"
+        ).value.trim();
+
+
+    const password =
+        document.getElementById(
+            "registerPassword"
+        ).value;
+
+
+    if (!name || !email || !password) {
+
+        alert(
+            "Please fill all fields"
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/register",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            name:
+                                name,
+
+                            email:
+                                email,
+
+                            password:
+                                password
+
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        alert(data.message);
+
+
+        if (response.ok) {
+
+            document.getElementById(
+                "registerName"
+            ).value = "";
+
+
+            document.getElementById(
+                "registerEmail"
+            ).value = "";
+
+
+            document.getElementById(
+                "registerPassword"
+            ).value = "";
+
+
+            showPage("login");
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Server connection failed"
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+async function login() {
+
+    const email =
+        document.getElementById(
+            "loginEmail"
+        ).value.trim();
+
+
+    const password =
+        document.getElementById(
+            "loginPassword"
+        ).value;
+
+
+    if (!email || !password) {
+
+        alert(
+            "Enter email and password"
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/login",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            email:
+                                email,
+
+                            password:
+                                password
+
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(data.message);
+
+            return;
+
+        }
+
+
+        currentUser =
+            data.user;
+
+
+        localStorage.setItem(
+            "foodgoUser",
+            JSON.stringify(currentUser)
+        );
+
+
+        updateLoginUI();
+
+
+        alert(
+            "Welcome " +
+            currentUser.name
+        );
+
+
+        showPage("home");
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Server connection failed"
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   LOGIN UI
+===================================================== */
+
+function updateLoginUI() {
+
+    const loginNav =
+        document.getElementById(
+            "loginNav"
+        );
+
+
+    const registerNav =
+        document.getElementById(
+            "registerNav"
+        );
+
+
+    const logoutNav =
+        document.getElementById(
+            "logoutNav"
+        );
+
+
+    if (currentUser) {
+
+        loginNav.classList.add(
+            "hidden"
+        );
+
+        registerNav.classList.add(
+            "hidden"
+        );
+
+        logoutNav.classList.remove(
+            "hidden"
+        );
+
+    }
+
+    else {
+
+        loginNav.classList.remove(
+            "hidden"
+        );
+
+        registerNav.classList.remove(
+            "hidden"
+        );
+
+        logoutNav.classList.add(
+            "hidden"
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   PLACE ORDER
+===================================================== */
+
+async function placeOrder() {
+
+    if (!currentUser) {
+
+        alert(
+            "Please login before placing an order"
+        );
+
+        showPage("login");
+
+        return;
+
+    }
+
+
+    if (cart.length === 0) {
+
+        alert(
+            "Your cart is empty"
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/orders",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            user_id:
+                                currentUser.id,
+
+                            items:
+                                cart.map(item => ({
+
+                                    food_id:
+                                        item.food_id,
+
+                                    quantity:
+                                        item.quantity,
+
+                                    price:
+                                        item.price
+
+                                }))
+
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(data.message);
+
+            return;
+
+        }
+
+
+        alert(
+
+            "🎉 Order placed successfully!\n\n" +
+
+            "Order ID: #" +
+            data.order_id +
+            "\n" +
+
+            "Total: ₹" +
+            data.total
+
+        );
+
+
+        cart = [];
+
+
+        updateCartCount();
+
+
+        showPage("orders");
+
+
+        loadOrders();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Unable to place order"
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   LOAD ORDERS
+===================================================== */
+
+async function loadOrders() {
+
+    const box =
+        document.getElementById(
+            "ordersList"
+        );
+
+
+    if (!currentUser) {
+
+        box.innerHTML = `
+
+            <div class="empty">
+
+                <h2>
+
+                    Please login
+
+                </h2>
+
+                <p>
+
+                    Login to view your orders.
+
+                </p>
+
+                <button
+                    class="primary-button"
+                    onclick="showPage('login')">
+
+                    Login
+
+                </button>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/orders/" +
+                currentUser.id
+            );
+
+
+        const orders =
+            await response.json();
+
+
+        if (!orders.length) {
+
+            box.innerHTML = `
+
+                <div class="empty">
+
+                    <h2>
+
+                        No orders yet 📦
+
+                    </h2>
+
+                    <p>
+
+                        Start ordering delicious food!
+
+                    </p>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        box.innerHTML =
+            orders.map(
+                order => `
+
+            <div class="order-card">
+
+                <div class="order-header">
+
+                    <strong>
+
+                        Order #${order.id}
+
+                    </strong>
+
+
+                    <span class="order-status">
+
+                        🟢 ${order.status}
+
+                    </span>
+
+                </div>
+
+
+                <p>
+
+                    Date:
+                    ${new Date(
+                        order.created_at
+                    ).toLocaleString()}
+
+                </p>
+
+
+                <div class="order-total">
+
+                    Total:
+                    ₹${order.total}
+
+                </div>
+
+            </div>
+
+        `
+            ).join("");
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        box.innerHTML = `
+
+            <div class="empty">
+
+                Unable to load orders.
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+function logout() {
+
+    currentUser = null;
+
+    localStorage.removeItem(
+        "foodgoUser"
+    );
+
+
+    cart = [];
+
+
+    updateCartCount();
+
+    updateLoginUI();
+
+    showPage("home");
+
+}
+
+
+/* =====================================================
+   RESTORE LOGIN
+===================================================== */
+
+function restoreUser() {
+
+    const saved =
+        localStorage.getItem(
+            "foodgoUser"
+        );
+
+
+    if (saved) {
+
+        try {
+
+            currentUser =
+                JSON.parse(saved);
+
+        }
+
+        catch {
+
+            currentUser = null;
+
+        }
+
+    }
+
+
+    updateLoginUI();
+
+}
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+restoreUser();
+
+loadFood();
+
+updateCartCount();
+
+</script>
+
+
+</body>
+
+</html>

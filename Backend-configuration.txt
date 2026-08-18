@@ -1,0 +1,228 @@
+----------------------------------------------------------------------------------------------------------------
+If Node.js is already installed, continue.
+------------------------------------------------------------------------------------------------------------------
+If not, on Ubuntu:
+
+--sudo apt update
+--sudo apt install nodejs npm -y
+
+Check:
+
+--node -v
+--npm -v
+
+Create application directory
+
+On Application EC2:
+
+--mkdir /foodgo
+--cd /foodgo
+
+Create the Node.js project:
+
+--npm init -y
+----------------------------------------------------------------------------------------------------------------------
+Step 3 — Install required packages
+-----------------------------------------------------------------------------------------------------------------------
+Install Express:
+
+--npm install express
+
+Install MySQL driver:
+
+--npm install mysql2
+
+Install CORS:
+
+--npm install cors
+
+Install password hashing:
+
+--npm install bcrypt
+
+Install dotenv:
+
+--npm install dotenv
+
+Check:
+
+--ls
+
+You should see:
+
+node_modules
+package.json
+package-lock.json
+--------------------------------------------------------------------------------------------------------
+--Create server.js
+paste the backend code
+---------------------------------------------------------------------------------------------------------------------
+
+Create .env
+
+Don't put the RDS password directly inside server.js.
+
+Create:
+
+--vi .env
+
+Put:
+---------------------------------------------
+DB_HOST=*****your-rds-endpoint*************
+DB_USER=*******appuser*******
+DB_PASSWORD=*******YourPassword********
+DB_NAME=foodgo
+---------------------------------------------
+
+--chmod 600 .env
+
+------------------------------------------------------------
+Test Node.js → RDS
+--------------------------------------------------------
+Go back to Application EC2:
+
+--cd /foodgo
+
+Run:
+
+--node server.js
+
+You should see:
+
+Connected to RDS MySQL
+FoodGo application running on port 3000
+
+This proves:
+
+Application EC2
+      ↓
+Node.js
+      ↓
+RDS
+
+is working.
+
+-------------------------------------------------------------------------------
+
+1. Stop the manually running Node.js
+
+If node server.js is currently running, press:
+
+Ctrl + C
+
+2. Find the Node.js path
+
+Run:
+
+--which node
+
+You will probably get:
+
+/usr/bin/node
+
+Check your application:
+
+--cd /foodgo
+--pwd
+
+It should show:
+
+/foodgo
+
+3. Create a systemd service
+
+Run:
+
+--sudo nano /etc/systemd/system/foodgo.service
+
+Put this:
+*******************************************************
+[Unit]
+Description=FoodGo Node.js Application
+After=network.target
+
+
+[Service]
+Type=simple
+
+
+WorkingDirectory=/foodgo
+
+
+ExecStart=/usr/bin/node /foodgo/server.js
+
+
+Restart=always
+RestartSec=5
+
+
+Environment=NODE_ENV=production
+
+
+User=root
+
+
+[Install]
+WantedBy=multi-user.target
+*********************************************************
+Important
+
+You are currently running as root, so:
+
+User=root
+
+will work.
+
+Later, for better security, we can create a dedicated foodgo user.
+
+4. Reload systemd
+
+Run:
+
+--sudo systemctl daemon-reload
+
+5. Enable FoodGo at boot
+
+--sudo systemctl enable foodgo
+
+You should see something like:
+
+Created symlink ...
+
+6. Start Node.js
+
+--sudo systemctl start foodgo
+
+Check:
+
+--sudo systemctl status foodgo
+
+You want:
+
+Active: active (running)
+
+You should also see:
+
+FoodGo application running on port 3000
+Connected to RDS MySQL
+
+7. Test it
+
+Now:
+
+--curl http://localhost:3000/api/health
+
+Expected:
+
+{"status":"Application layer working"}
+
+Now close your SSH terminal completely.
+
+Reconnect to the Application EC2 and run:
+
+--curl http://localhost:3000/api/health
+
+It should still work.
+
+
+

@@ -1,0 +1,245 @@
+-------------
+Configure RDS
+-------------
+Now go to your RDS MySQL.
+
+You need:
+
+Database
+   │
+   └── foodgo
+
+Connect from your Application EC2.
+
+If MySQL client isn't installed:
+
+Ubuntu
+--sudo apt install mysql-client -y
+
+Then:
+
+--mysql -h YOUR-RDS-ENDPOINT -u admin -p
+
+Enter your RDS password.
+--------------------------------------------------------------------------------------------------------------------------
+Step 7 — Create database
+--------------------------------------------------------------------------------------------------------------------------
+Inside MySQL:
+
+--CREATE DATABASE foodgo;
+
+Use it:
+
+--USE foodgo;
+------------------------------------------------------------------------------------------------------------------------------
+Step 8 — Create users table
+------------------------------------------------------------------------------------------------------------------------------
+CREATE TABLE users (
+
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+
+    name VARCHAR(100) NOT NULL,
+
+
+    email VARCHAR(255) NOT NULL UNIQUE,
+
+
+    password VARCHAR(255) NOT NULL,
+
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+
+);
+
+The important part is:
+
+email VARCHAR(255) UNIQUE
+
+That prevents duplicate email registration.
+-------------------------------------------------------------------------------------------------------------------------------------------
+Step 9 — Create food table
+-------------------------------------------------------------------------------------------------------------------------------------------
+CREATE TABLE food (
+
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+
+    name VARCHAR(150) NOT NULL,
+
+
+    description VARCHAR(500),
+
+
+    category VARCHAR(100),
+
+
+    price DECIMAL(10,2) NOT NULL,
+
+
+    image VARCHAR(500),
+
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+
+);
+
+-------------------------------------------------------------------------------------------------------------------------------------
+Step 10 — Insert food
+--------------------------------------------------------------------------------------------------------------------------------------
+Now add some food.
+
+INSERT INTO food
+(name, description, category, price, image)
+VALUES
+
+
+(
+    'Chicken Biryani',
+    'Spicy Hyderabadi chicken biryani',
+    'Biryani',
+    220,
+    'https://images.unsplash.com/photo-1563379091339-03246963d96c'
+),
+
+
+(
+    'Margherita Pizza',
+    'Classic cheese pizza',
+    'Pizza',
+    299,
+    'https://images.unsplash.com/photo-1574071318508-1cdbab80d002'
+),
+
+
+(
+    'Chicken Burger',
+    'Juicy chicken burger',
+    'Burger',
+    179,
+    'https://images.unsplash.com/photo-1568901346375-23c9450c58cd'
+),
+
+
+(
+    'Masala Dosa',
+    'Crispy dosa with potato masala',
+    'South Indian',
+    99,
+    'https://images.unsplash.com/photo-1668236543090-82eba5ee5976'
+),
+
+
+(
+    'Veg Noodles',
+    'Chinese style vegetable noodles',
+    'Noodles',
+    149,
+    'https://images.unsplash.com/photo-1585032226651-759b368d7246'
+),
+
+
+(
+    'Chicken Momos',
+    'Steamed chicken momos',
+    'Momos',
+    159,
+    'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9'
+);
+
+Check:
+
+--SELECT * FROM food;
+
+You should see your food.
+
+----------------------------------------------------------------------------------------------------------
+Step 11 — Create orders table
+-------------------------------------------------------------------------------------------------------
+CREATE TABLE orders (
+
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+
+    user_id INT NOT NULL,
+
+
+    total DECIMAL(10,2) NOT NULL,
+
+
+    status VARCHAR(50) DEFAULT 'Placed',
+
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(id)
+
+
+);
+------------------------------------------------------------------------------------------------------------------------------------------
+Step 12 — Create order_items table
+---------------------------------------------------------------------------------------------------------------------------------------
+CREATE TABLE order_items (
+
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+
+    order_id INT NOT NULL,
+
+
+    food_id INT NOT NULL,
+
+
+    quantity INT NOT NULL,
+
+
+    price DECIMAL(10,2) NOT NULL,
+
+
+    FOREIGN KEY (order_id)
+        REFERENCES orders(id),
+
+
+    FOREIGN KEY (food_id)
+        REFERENCES food(id)
+
+
+);
+---------------------------------------------------------------------------------------------------------------------------------------------------
+
+Your RDS structure is now:
+
+foodgo
+│
+├── users
+│
+├── food
+│
+├── orders
+│
+└── order_items
+
+Step 13 — Verify tables
+
+Run:
+
+--SHOW TABLES;
+
+You should get:
+
++------------------+
+| Tables_in_foodgo |
++------------------+
+| food             |
+| order_items      |
+| orders           |
+| users            |
++------------------+
